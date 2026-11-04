@@ -108,6 +108,7 @@ surface.CreateFont("ZCity_Fixed_Icons_Small", {
 	size = 22,
 	weight = 500
 })
+
 --//
 
 local gradient = surface.GetTextureID("vgui/gradient-d")

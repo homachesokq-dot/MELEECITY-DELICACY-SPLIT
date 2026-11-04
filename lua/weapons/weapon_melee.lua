@@ -2368,7 +2368,7 @@ function SWEP:Initialize()
 	if CLIENT then
 		self.ShakePos = Vector(0,0,0)
 		self.ShakeAng = Angle(0,0,0)
-		self.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. self.PrintName .."</font>\n<font=ZCity_SuperTiny><colour=125,125,125>".. self.HowToUseInstructions .."</colour></font>",450)
+		self.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. self.PrintName .."</font>\n<font=ZCity_TinySmall><colour=125,125,125>".. self.HowToUseInstructions .."</colour></font>",450)
 	end
 
     if self:GetClass() == "weapon_melee" then

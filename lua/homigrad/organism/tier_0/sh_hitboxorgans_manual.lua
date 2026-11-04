@@ -4,7 +4,9 @@ male["ValveBiped.Bip01_Spine1"] = {}
 
 male["ValveBiped.Bip01_Spine"] = {
 	{"liver", nil, Vector(4, 3, -2.5), Angle(0, 0, 0), Vector(2, 2, 3.5), Color(125, 50, 0)},
-	{"stomach", nil, Vector(3, 2, 2), Angle(0, 0, 0), Vector(2.5, 2, 3), Color(255, 125, 0)}
+	{"stomach", nil, Vector(3, 2, 2), Angle(0, 0, 0), Vector(2.5, 2, 3), Color(255, 125, 0)},
+	{"kidney", nil, Vector(2, -1.5, -2.6), Angle(0, 0, 0), Vector(1.8, 1.8, 1.6), Color(160, 60, 60)},
+	{"kidney", nil, Vector(2, -1.5, 2.6), Angle(0, 0, 0), Vector(1.8, 1.8, 1.6), Color(160, 60, 60)}
 }
 male["ValveBiped.Bip01_Head1"] = {
 	{
@@ -377,6 +379,7 @@ hg.organism.translationTbl = {
 	["rlegdown"] = "Right calf",
 	["liver"] = "Liver",
 	["stomach"] = "Stomach",
+	["kidney"] = "Kidney",
 	["llegdown"] = "Left calf",
 	["rlegup"] = "Right thigh",
 	["rlegartery"] = "Right leg artery",

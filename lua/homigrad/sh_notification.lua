@@ -87,6 +87,7 @@ end
 
 if CLIENT then
 	local hg_old_notificate = ConVarExists("hg_old_notificate") and GetConVar("hg_old_notificate") or CreateConVar("hg_old_notificate",0,{FCVAR_USERINFO,FCVAR_ARCHIVE},"Toggle old notifications (chatprints)",0,1)
+	local hg_new_notification_font = ConVarExists("hg_new_notification_font") and GetConVar("hg_new_notification_font") or CreateConVar("hg_new_notification_font",1,{FCVAR_USERINFO,FCVAR_ARCHIVE},"Toggle new notification font (Fake Receipt)",0,1)
 
 	surface.CreateFont("BerserkFont", {
 		font = "Who asks Satan",
@@ -97,10 +98,23 @@ if CLIENT then
 	})
 
 	surface.CreateFont("HuyFont", {
-		font = "Times New Roman",
+		font = "Fake Receipt",
 		extended = true,
 		size = ScreenScale(9),
 		weight = 500,
+		blursize = 0,
+		scanlines = 0,
+		antialias = true,
+		strikeout = false,
+		shadow = false,
+		outline = false,
+	})
+
+	surface.CreateFont("HuyFontOld", {
+		font = "BudgetLabel",
+		extended = true,
+		size = ScreenScale(9),
+		weight = 0,
 		blursize = 0,
 		scanlines = 0,
 		antialias = true,
@@ -313,6 +327,9 @@ if CLIENT then
 				end
 
 				local font = hg.notificationFont
+				if not hg.underberserk2 then
+					font = hg_new_notification_font:GetBool() and "HuyFont" or "HuyFontOld"
+				end
 
 				surface.SetFont(font)
 				local txtw, txth = surface.GetTextSize(last_message or txt)
@@ -360,11 +377,17 @@ if CLIENT then
 				elseif lply.PlayerClassName == "furry" then
 					local x, y = ScrW() / 2 - txtw / 2 + math.Rand(0, org.pain > 10 and org.pain / 10 or 0) + math.Rand(0, (255 - clr.g) / 255 * 2), ScrH() - ScrH() / 6 + math.Rand(0, org.pain > 10 and org.pain / 10 or 0) + math.Rand(0, (255 - clr.g) / 255 * 2)
 
+					surface.SetFont("ZB_ProotOSMedium")
+					local boxW, boxH = surface.GetTextSize(last_message or txt)
+					surface.SetFont(font)
+
+					draw.RoundedBox(0, x - 3, y - boxH / 2 - 2, boxW + 6, boxH + 4, Color(0, 0, 0, col.a))
 					draw.SimpleText(last_message or txt, "ZB_ProotOSMedium", x + 2, y + 2, ColorAlpha(color_black, col.a), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 					draw.SimpleText(last_message or txt, "ZB_ProotOSMedium", x, y, ColorAlpha(bluewhite, col.a), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 				else
 					local x, y = ScrW() / 2 - txtw / 2 + math.Rand(0, org.pain > 10 and org.pain / 10 or 0) + math.Rand(0, (255 - clr.g) / 255 * 2), ScrH() - ScrH() / 6 + math.Rand(0, org.pain > 10 and org.pain / 10 or 0) + math.Rand(0, (255 - clr.g) / 255 * 2)
 
+					draw.RoundedBox(0, x - 3, y - txth / 2 - 2, txtw + 6, txth + 4, Color(0, 0, 0, col.a))
 					draw.SimpleTextOutlined(last_message or txt, font, x, y, col, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1.5, colBrown)
 				end
 			else

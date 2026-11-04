@@ -231,6 +231,8 @@ else
 			return ""
 		end
 
+		if ply.ChatBlocked then return "" end
+
  		local txtTbl = {text}
 		hook.Run("HG_PlayerSay", ply, txtTbl, text) // our shit gets called later
 		text = isstring(txtTbl[1]) and txtTbl[1] or text // checks to see if shit hits the ceiling

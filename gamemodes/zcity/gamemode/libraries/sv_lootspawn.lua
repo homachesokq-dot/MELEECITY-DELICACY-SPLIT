@@ -211,7 +211,7 @@ function hg.GenerateLoot(ply,ent,func)
 	local mul = hook.Run("ZB_LootMultiplier", ply)
 
 	if !mul then
-		mul = traitor_opened and 1.5 or (very_low_karma_player and 0.25 or (low_karma_player and 0.5 or (high_karma_player and 1.25 or 1)))
+		mul = curRound.GuiltDisabled and 1 or traitor_opened and 1.5 or (very_low_karma_player and 0.25 or (low_karma_player and 0.5 or (high_karma_player and 1.25 or 1)))
 	end
 
 	if curRound.LootOnTime then

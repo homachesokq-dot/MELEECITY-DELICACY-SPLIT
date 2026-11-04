@@ -49,6 +49,7 @@ hg.settings:AddOpt("View","hg_change_gloves", "Gloves Model")
 hg.settings:AddOpt("View","hg_cshs_fake", "C'sHS Ragdoll Camera")
 hg.settings:AddOpt("View","hg_gun_cam", "Gun Camera (ADMIN ONLY)")
 hg.settings:AddOpt("View","hg_nofovzoom", "Disable/Enable FOV Zoom")
+hg.settings:AddOpt("UI","hg_new_notification_font", "New Notification Font (Fake Receipt)")
   
 --hg.settings:AddOpt("Sound","volume", "Master Volume", true)
 --hg.settings:AddOpt("Sound","snd_musicvolume", "Music Volume", true)

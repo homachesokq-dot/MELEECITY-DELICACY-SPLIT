@@ -641,7 +641,7 @@ local function CreateVoteMenu()
         button.SelectedFrac = 0
         
   
-        local isDisabled = (index == 3) 
+        local isDisabled = false
         
         button.Paint = function(self, w, h)
             local baseColor = modeDescriptions[index].color

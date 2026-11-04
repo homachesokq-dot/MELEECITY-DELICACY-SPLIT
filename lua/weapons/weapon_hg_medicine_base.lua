@@ -209,7 +209,7 @@ function SWEP:Initialize()
 	}
 
 	if CLIENT then
-		self.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. self.PrintName .."</font>\n<font=ZCity_SuperTiny><colour=125,125,125>".. self.HowToUseInstructions .."</colour></font>", 450)
+		self.HudHintMarkup = markup.Parse("<font=ZCity_Tiny>".. self.PrintName .."</font>\n<font=ZCity_TinySmall><colour=125,125,125>".. self.HowToUseInstructions .."</colour></font>", 450)
 	end
 
 	util.PrecacheSound(self.DeploySnd)

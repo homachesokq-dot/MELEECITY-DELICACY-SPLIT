@@ -200,6 +200,53 @@ input_list.stomach = function(org, bone, dmg, dmgInfo)
 	return result
 end
 
+input_list.kidney = function(org, bone, dmg, dmgInfo)
+	local oldDmg = org.kidney or 0
+	local harmed = dmg
+
+	org.kidney = math.min(oldDmg + harmed, 1)
+
+	hg.AddHarmToAttacker(dmgInfo, harmed * 2, "Kidney damage harm")
+
+	local pain = math.min(harmed * 8, 20)
+
+	org.painadd = math.min(org.painadd + pain, 150)
+	org.shock = org.shock + harmed * 4
+
+	if harmed >= 0.2 and math.random(100) <= 40 and (not org.kidneyVomitCD or org.kidneyVomitCD < CurTime()) then
+		local owner = org.owner
+
+		org.kidneyVomitCD = CurTime() + 8
+		org.kidneyPain = (org.kidneyPain or 0) + pain
+
+		timer.Simple(0.5, function()
+			if not IsValid(owner) or owner.organism ~= org or not owner:Alive() then return end
+
+			hg.organism.VomitNormal(owner)
+		end)
+
+		timer.Simple(2.2, function()
+			if not IsValid(owner) or owner.organism ~= org then return end
+
+			local relieve = math.min(org.kidneyPain or pain, pain)
+
+			org.kidneyPain = nil
+
+			if relieve <= 0 then return end
+
+			local fromAdd = math.min(org.painadd, relieve)
+
+			org.painadd = org.painadd - fromAdd
+			org.avgpain = math.max(org.avgpain - (relieve - fromAdd), 0)
+			org.shock = math.max(org.shock - relieve * 0.15, 0)
+		end)
+	end
+
+	dmgInfo:ScaleDamage(0.8)
+
+	return 0
+end
+
 input_list.intestines = function(org, bone, dmg, dmgInfo)
 	local oldDmg = org.intestines
 

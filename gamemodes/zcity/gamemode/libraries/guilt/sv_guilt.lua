@@ -325,6 +325,7 @@ local seizuremsgs = {
 hook.Add("Org Think", "Its_Karma_Bro",function(owner, org, timeValue)
     if not owner or not owner:IsPlayer() or org.otrub or not org.isPly then return end
     if not owner:IsPlayer() or not owner:Alive() then return end
+    if CurrentRound().GuiltDisabled then return end
     
     local ply = owner
     
@@ -491,6 +492,8 @@ net.Receive("forgive_player", function(len, ply)
 end)
 
 hook.Add("Player Spawn", "GuiltKnown",function(ply)
+    if CurrentRound().GuiltDisabled then return end
+
     if ply.Karma then
         ply:ChatPrint("Your current karma is "..tostring(math.Round(ply.Karma)).."")
     end

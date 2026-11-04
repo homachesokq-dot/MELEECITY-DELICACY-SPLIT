@@ -4,9 +4,26 @@ local MODE = MODE
 MODE.GuiltDisabled = true
 MODE.PoliceTime = 9999
 
+local TOURNIQUET_MULTIPLIER = 1.5
+
+local function BoostTourniquets(chances)
+	if not chances then return end
+
+	for _, category in ipairs(chances) do
+		for _, loot in ipairs(category[2]) do
+			if loot[2] == "weapon_tourniquet" then
+				loot[1] = loot[1] * TOURNIQUET_MULTIPLIER
+			end
+		end
+	end
+end
+
 function MODE.AfterBaseInheritance()
-	MODE.Types.standard2 = MODE.Types.standard
-	MODE.Types.soe2 = MODE.Types.soe
+	MODE.Types.standard2 = table.Copy(MODE.Types.standard)
+	MODE.Types.soe2 = table.Copy(MODE.Types.soe)
+
+	BoostTourniquets(MODE.Types.standard2.LootTable)
+	BoostTourniquets(MODE.Types.soe2.LootTable)
 
 	MODE.Types.wildwest = nil
 	MODE.Types.gunfreezone = nil
@@ -14,8 +31,11 @@ function MODE.AfterBaseInheritance()
 	MODE.Types.soe = nil
 end
 
+MODE.Chance = 0.02
+MODE.AllowRandom = true
+
 function MODE:CanLaunch()
-	return false
+	return true
 end
 
 function MODE:IsDoor(ent)
@@ -53,7 +73,7 @@ function MODE:RandomStuff()
 		local snd = math.random(2) == 1 and "cry2.wav" or "cry1.wav"
 		if crysound then return end
 		local tbl = ents.FindByClass("func_door_rotating")
-		table.Add(ents.FindByClass("prop_door_rotating"))
+		table.Add(tbl, ents.FindByClass("prop_door_rotating"))
 		
 		local door
 		for i, ent in RandomPairs(tbl) do
@@ -63,6 +83,8 @@ function MODE:RandomStuff()
 				break
 			end
 		end
+
+		if not IsValid(door) then return end
 
 		local pos = door:GetPos() + door:GetAngles():Right() * 1
 		crysound = CreateSound(door, snd)
@@ -466,6 +488,38 @@ end
 function MODE:RoundThink()
 	self.BaseClass.RoundThink(self)
 	local players = zb:CheckAlive()
+
+	self.saved.NextWatcherTime = self.saved.NextWatcherTime or CurTime() + math.Rand(25, 50)
+
+	if CurTime() > self.saved.NextWatcherTime then
+		self.saved.NextWatcherTime = CurTime() + math.Rand(35, 80)
+
+		local watcher_target = table.Random(players)
+
+		if IsValid(watcher_target) then
+			self:StartEvent("corner_watcher", watcher_target)
+		end
+	end
+
+	self.saved.NextAmputationTime = self.saved.NextAmputationTime or CurTime() + math.Rand(60, 120)
+
+	if CurTime() > self.saved.NextAmputationTime then
+		self.saved.NextAmputationTime = CurTime() + math.Rand(120, 240)
+
+		local victims = {}
+
+		for _, v in ipairs(players) do
+			if v.organism and not (v.organism.larmamputated and v.organism.rarmamputated) then
+				victims[#victims + 1] = v
+			end
+		end
+
+		local victim = table.Random(victims)
+
+		if IsValid(victim) then
+			self:StartEvent("arm_amputation", victim)
+		end
+	end
 
 	self.saved.TimePlayed = (self.saved.TimePlayed or 0) + 0.5
 	

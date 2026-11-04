@@ -33,6 +33,9 @@ module[1] = function(org)
 	org.arterialwounds = {}
 	org.wantToVomit = 0
 	org.vomitInThroat = nil
+	org.kidney = 0
+	org.kidneyVomitCD = nil
+	org.kidneyPain = nil
 
 	org.bloodtype = table.GetKeys(hg.organism.bloodtypes)[math.random(8)]
 	

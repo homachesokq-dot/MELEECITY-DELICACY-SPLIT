@@ -353,10 +353,15 @@ zb.ModesChances = zb.ModesChances or {}
 
 function zb.GetChance(name, modes, amtplayed)
 	local mode = zb:GetMode(name)
+	if not mode then return 0 end
 	if mode == "hmcd" then
 		return 1
 	end
-	return 0
+
+	local tbl = zb.modes[mode]
+	if not tbl or not tbl.AllowRandom then return 0 end
+
+	return tbl.Chance or 0
 end
 
 function zb.GetModesChances()
@@ -803,7 +808,14 @@ if SERVER then
 		local modeKey = net.ReadString()
 		local addToQueue = net.ReadBool() or false
 
-		if !(ply:IsSuperAdmin() or ply:IsAdmin()) and not zb.modes[modeKey]:CanLaunch() then
+		local mode = zb.modes[modeKey] or zb.modes[zb:GetMode(modeKey)]
+
+		if not mode then
+			ply:ChatPrint("Unknown game mode: " .. modeKey)
+			return
+		end
+
+		if !(ply:IsSuperAdmin() or ply:IsAdmin()) and not mode:CanLaunch() then
 			ply:ChatPrint("This mode can't launch (No points or Is blocked): " .. modeKey)
 			return
 		end

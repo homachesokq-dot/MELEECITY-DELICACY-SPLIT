@@ -210,16 +210,12 @@ function MODE:EndVoting()
     local selectedModes = {}
     
     for mode, votes in pairs(self.VoteResults) do
-        if mode == 3 then continue end
-        
         if votes > highestVotes then
             highestVotes = votes
         end
     end
     
     for mode, votes in pairs(self.VoteResults) do
-        if mode == 3 then continue end
-        
         if votes == highestVotes then
             table.insert(selectedModes, mode)
         end
@@ -230,11 +226,6 @@ function MODE:EndVoting()
         selectedMode = selectedModes[math.random(#selectedModes)]
     end
     
-
-    if selectedMode == 3 then
-        selectedMode = 1 
-    end
-    
     if selectedMode == 1 then
         self.CurrentSubMode = "STANDARD"
         self.TotalWaves = 6
@@ -242,7 +233,7 @@ function MODE:EndVoting()
         self.CurrentSubMode = "EXTENDED"
         self.TotalWaves = 12
     elseif selectedMode == 3 then
-        self.CurrentSubMode = "STANDARD" 
+        self.CurrentSubMode = "ZOMBIE"
         self.TotalWaves = 6
     end
     
@@ -524,8 +515,6 @@ net.Receive("defense_submit_vote", function(len, ply)
     local vote = net.ReadInt(4)
     if vote < 1 or vote > 3 then return end
 
-    if vote == 3 then return end
-    
     local MODE = CurrentRound()
     if not MODE or MODE.name ~= "defense" or not MODE.VoteInProgress then return end
     
@@ -558,8 +547,6 @@ net.Receive("defense_change_vote", function(len, ply)
     local newVote = net.ReadInt(4)
     
     if newVote < 1 or newVote > 3 then return end
-    
-    if newVote == 3 then return end
     
     local MODE = CurrentRound()
     if not MODE or MODE.name ~= "defense" or not MODE.VoteInProgress then return end

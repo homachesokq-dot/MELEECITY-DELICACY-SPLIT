@@ -11,7 +11,8 @@ MODE.GuiltDisabled = true
 MODE.randomSpawns = true
 
 MODE.ForBigMaps = false
-MODE.Chance = 0.04
+MODE.Chance = 0.058
+MODE.AllowRandom = true
 
 local radius = nil
 local mapsize = 7500
