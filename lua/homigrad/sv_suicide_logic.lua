@@ -3,6 +3,7 @@ if not SERVER then return end
 util.AddNetworkString("HG_LobotomyStart")
 util.AddNetworkString("HG_LobotomyAbort")
 util.AddNetworkString("HG_LobotomyResult")
+util.AddNetworkString("HG_PainFuckStart")
 
 local INTRO_WORDS = { "Lobotomy", "PENETRATE" }
 local PHRASES = { "PSYCHOLOGICAL BARRIER", "HOLD STEADY" }
@@ -15,6 +16,9 @@ local BRAIN_DAMAGE = 0.15
 local FAINT_DELAY = 10
 local FAINT_TIME = 30
 local RETRY_COOLDOWN = 1
+local PAIN_SKIP = 60
+local PAIN_START_DELAY = 0.5
+local PAIN_K_INTERVAL = 0.15
 
 local function IsMelee(wep)
 	if not IsValid(wep) then return false end
@@ -61,6 +65,11 @@ local function ClearState(ply, keepRaised)
 		timer.Remove(ply.HG_LobotomyTimer)
 	end
 
+	if ply.HG_LobotomyPunchTimer then
+		timer.Remove(ply.HG_LobotomyPunchTimer)
+	end
+
+	ply.HG_LobotomyPunchTimer = nil
 	ply.HG_LobotomyTimer = nil
 	ply.HG_LobotomyActive = nil
 	ply.HG_LobotomyWord = nil
@@ -221,6 +230,18 @@ local function SucceedPrompt(ply)
 		ply.HG_LobotomyShooting = true
 		ply:SetNWFloat("willsuicide", CurTime() + 0.15)
 
+		timer.Simple(0.3, function()
+			if not IsValid(ply) or not ply:Alive() then return end
+			if (ply:GetNWFloat("willsuicide", 0) or 0) <= 0 then return end
+			if not IsValid(wep) or ply:GetActiveWeapon() ~= wep then return end
+
+			ply:SetNWFloat("willsuicide", 0)
+
+			if wep.PrimaryAttack then
+				wep:PrimaryAttack(true)
+			end
+		end)
+
 		timer.Simple(3, function()
 			if not IsValid(ply) then return end
 
@@ -234,6 +255,60 @@ local function SucceedPrompt(ply)
 			end
 		end)
 	end
+end
+
+local function StartPainSuicide(ply, wep, isMelee)
+	if not IsValid(ply) or not IsValid(wep) then return end
+
+	local pain = (ply.organism and ply.organism.pain) or 0
+	local maxK = math.Clamp(math.floor(pain / 2), 10, 50)
+	local duration = PAIN_START_DELAY + maxK * PAIN_K_INTERVAL
+	local token = (ply.HG_LobotomyToken or 0) + 1
+
+	ply.HG_LobotomyActive = true
+	ply.HG_LobotomyWord = nil
+	ply.HG_LobotomyWeapon = wep
+	ply.HG_LobotomyIsMelee = isMelee
+	ply.HG_LobotomyNoAmmo = false
+	ply.HG_LobotomyDeadline = CurTime() + duration + 2
+	ply.HG_LobotomyToken = token
+
+	ply.suiciding = true
+	ply.startsuicide = CurTime()
+	ply:SetNWBool("suiciding", true)
+	ply:SetNWFloat("willsuicide", 0)
+
+	net.Start("HG_PainFuckStart")
+		net.WriteUInt(maxK, 8)
+		net.WriteFloat(duration)
+	net.Send(ply)
+
+	local timerName = "HG_PainSuicide_" .. ply:EntIndex() .. "_" .. token
+	ply.HG_LobotomyTimer = timerName
+
+	local punchName = "HG_PainPunch_" .. ply:EntIndex() .. "_" .. token
+	local started = CurTime()
+
+	ply.HG_LobotomyPunchTimer = punchName
+
+	timer.Create(punchName, 0.07, 0, function()
+		if not IsValid(ply) or not ply:Alive() or ply.HG_LobotomyToken ~= token or not ply.HG_LobotomyActive then
+			timer.Remove(punchName)
+			return
+		end
+
+		local progress = math.Clamp((CurTime() - started) / duration, 0, 1)
+		local power = 0.15 + progress * 1.15
+
+		ply:ViewPunch(Angle(math.Rand(-power, power), math.Rand(-power, power), math.Rand(-power, power) * 0.5))
+	end)
+
+	timer.Create(timerName, duration + 0.1, 1, function()
+		if not IsValid(ply) or ply.HG_LobotomyToken ~= token then return end
+		if not ply.HG_LobotomyActive then return end
+
+		SucceedPrompt(ply)
+	end)
 end
 
 local function StartPrompt(ply)
@@ -258,6 +333,12 @@ local function StartPrompt(ply)
 	end
 
 	local noAmmo = isGun and wep:Clip1() <= 0
+
+	if not noAmmo and ply.organism and (ply.organism.pain or 0) >= PAIN_SKIP then
+		StartPainSuicide(ply, wep, isMelee)
+		return
+	end
+
 	local introWord = INTRO_WORDS[math.random(#INTRO_WORDS)]
 	local phrase = PHRASES[math.random(#PHRASES)]
 	local key = string.gsub(string.upper(phrase), "%s", "")
